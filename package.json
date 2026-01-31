@@ -1,0 +1,31 @@
+{
+  "name": "vox-ink",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "backend": "python backend/main.py",
+    "build": "next build",
+    "build:sidecar": "python scripts/build_sidecar.py",
+    "models:ts": "node scripts/generate-types.mjs",
+    "models:py": "python scripts/generate_models.py",
+    "models": "npm run models:ts && npm run models:py",
+    "tauri:dev": "npm run build:sidecar && tauri dev",
+    "tauri:build": "npm run build:sidecar && tauri build",
+    "start": "next start",
+    "lint": "next lint",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "json-schema-to-typescript": "^15.0.4",
+    "next": "^16.1.6",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "typescript": "^5.4.0"
+  }
+}

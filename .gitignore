@@ -1,3 +1,22 @@
+node_modules
+.next
+dist
+out
+src-tauri/binaries/*
+
+data/
+*.db
+
+env/
+.env
+
+**/__pycache__/
+*.py[cod]
+
+*.log
+
+target/
+
 # Logs
 logs
 *.log

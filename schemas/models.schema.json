@@ -1,0 +1,209 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Enriched": {
+      "type": "object",
+      "title": "Enriched",
+      "description": "Enriched content with highlights and summary",
+      "properties": {
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Key highlights from the content"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Summary of the content"
+        }
+      },
+      "required": ["highlights", "summary"]
+    },
+    "Message": {
+      "type": "object",
+      "title": "Message",
+      "description": "A recorded voice message with enriched metadata",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Unique message identifier"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the message was recorded"
+        },
+        "raw_text": {
+          "type": "string",
+          "description": "Transcribed text of the message"
+        },
+        "language": {
+          "type": "string",
+          "description": "Detected language of the message (en, de, or other)"
+        },
+        "enriched": {
+          "$ref": "#/definitions/Enriched"
+        }
+      },
+      "required": ["id", "timestamp", "raw_text", "enriched"]
+    },
+    "SearchRequest": {
+      "type": "object",
+      "title": "SearchRequest",
+      "description": "A search query request",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "The search query string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["semantic", "keyword"],
+          "default": "semantic",
+          "description": "Search mode: semantic for meaning-based, keyword for exact matches"
+        }
+      },
+      "required": ["query"]
+    },
+    "SearchResult": {
+      "type": "object",
+      "title": "SearchResult",
+      "description": "A result from a search query",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Unique result identifier"
+        },
+        "score": {
+          "type": ["number", "null"],
+          "description": "Relevance score (0-1), null if not applicable"
+        },
+        "raw_text": {
+          "type": "string",
+          "description": "The matched text content"
+        },
+        "language": {
+          "type": ["string", "null"],
+          "description": "Detected language of the message"
+        },
+        "summary": {
+          "type": ["string", "null"],
+          "description": "Summary of the matched content"
+        },
+        "timestamp": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "When the original message was recorded"
+        }
+      },
+      "required": ["id", "raw_text"]
+    },
+    "OllamaModel": {
+      "type": "object",
+      "title": "OllamaModel",
+      "description": "Information about an available Ollama model",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Model name identifier"
+        },
+        "size": {
+          "type": ["integer", "null"],
+          "description": "Model size in bytes"
+        },
+        "modified_at": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "Last modification timestamp"
+        }
+      },
+      "required": ["name"]
+    },
+    "TestResult": {
+      "type": "object",
+      "title": "TestResult",
+      "description": "Result of a model connectivity test",
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "description": "Whether the test passed"
+        },
+        "message": {
+          "type": "string",
+          "description": "Test result message"
+        },
+        "model": {
+          "type": "string",
+          "description": "Model that was tested"
+        }
+      },
+      "required": ["success", "message", "model"]
+    },
+    "LLMSettings": {
+      "type": "object",
+      "title": "LLMSettings",
+      "description": "User-configurable LLM settings",
+      "properties": {
+        "backend": {
+          "type": "string",
+          "enum": ["cloud", "ollama"],
+          "default": "cloud",
+          "title": "LLM Backend",
+          "description": "Choose between a cloud-based provider (OpenRouter, OpenAI) or a local Ollama instance.",
+          "x-ui-type": "toggle-group"
+        },
+        "cloud_base_url": {
+          "type": "string",
+          "format": "uri",
+          "default": "https://openrouter.ai/api/v1",
+          "title": "API Base URL",
+          "description": "Common URLs: openrouter.ai/api/v1, api.openai.com/v1, api.groq.com/openai/v1",
+          "x-ui-type": "text",
+          "x-ui-show-when": { "backend": "cloud" }
+        },
+        "cloud_api_key": {
+          "type": "string",
+          "default": "",
+          "title": "API Key",
+          "description": "Your secret API key for the cloud provider.",
+          "x-ui-type": "password",
+          "x-ui-show-when": { "backend": "cloud" }
+        },
+        "cloud_model": {
+          "type": "string",
+          "default": "openai/gpt-oss-120b",
+          "title": "Model",
+          "description": "Model identifier (e.g., openai/gpt-4o-mini). Check your provider's documentation.",
+          "x-ui-type": "text",
+          "x-ui-show-when": { "backend": "cloud" }
+        },
+        "ollama_base_url": {
+          "type": "string",
+          "format": "uri",
+          "default": "http://127.0.0.1:11434",
+          "title": "Ollama URL",
+          "description": "The local address where your Ollama server is running.",
+          "x-ui-type": "text",
+          "x-ui-show-when": { "backend": "ollama" }
+        },
+        "ollama_model": {
+          "type": "string",
+          "default": "qwen2.5:7b",
+          "title": "Model",
+          "description": "Select from your installed Ollama models or enter manually.",
+          "x-ui-type": "model-select",
+          "x-ui-show-when": { "backend": "ollama" }
+        },
+        "llm_connection_ready": {
+          "type": "boolean",
+          "default": false,
+          "title": "LLM Connection Ready",
+          "description": "Whether the LLM backend has been successfully tested",
+          "x-ui-type": "hidden"
+        }
+      },
+      "required": ["backend"]
+    }
+  }
+}
